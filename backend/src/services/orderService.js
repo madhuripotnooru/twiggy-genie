@@ -2,6 +2,7 @@ const db = require("../config/db");
 const { randomUUID } = require("crypto");
 const { validateDish, validateBudget } = require("../utils/guardrails");
 const { getUserProfile } = require("./profileService");
+const { validateAddress } = require("./addressService");
 
 async function checkCartOwner(connection, cartId, userId) {
     const [carts] = await connection.execute(
@@ -215,11 +216,13 @@ async function previewOrder(cartId, userId) {
 
 async function approveOrder(
     cartId, confirmationId, userId,
-    confirmed, budgetConfirmed
+    confirmed, budgetConfirmed, deliveryAddress
 ) {
     if (confirmed !== true) {
         throw new Error("User confirmation is required");
     }
+
+    const address = validateAddress(deliveryAddress);
 
     const connection = await db.getConnection();
 
@@ -250,15 +253,22 @@ async function approveOrder(
 
         checkSnapshot(confirmation, items, total);
 
+        if (confirmation.approved) {
+            throw new Error(
+                "Order already approved. Preview again to make changes"
+            );
+        }
+
         validateBudget(total, profile, budgetConfirmed);
 
         await connection.execute(
             `UPDATE order_confirmations
              SET approved = TRUE,
                  budget_approved = ?,
-                 approved_at = NOW()
+                 approved_at = NOW(),
+                 approved_address = ?
              WHERE confirmation_id = ?`,
-            [budgetConfirmed === true, confirmationId]
+            [budgetConfirmed === true, address, confirmationId]
         );
 
         await connection.commit();
@@ -267,7 +277,8 @@ async function approveOrder(
             message: "Order approved by user",
             confirmationId,
             approved: true,
-            budgetApproved: budgetConfirmed === true
+            budgetApproved: budgetConfirmed === true,
+            deliveryAddress: address
         };
 
     } catch (error) {
@@ -281,10 +292,7 @@ async function approveOrder(
 async function placeOrder(
     cartId, confirmationId, deliveryAddress, userId
 ) {
-    if (typeof deliveryAddress !== "string" ||
-        !deliveryAddress.trim()) {
-        throw new Error("Delivery address is required");
-    }
+    const address = validateAddress(deliveryAddress);
 
     const connection = await db.getConnection();
 
@@ -299,6 +307,13 @@ async function placeOrder(
 
         if (!confirmation.approved) {
             throw new Error("User approval is required");
+        }
+
+        if (!confirmation.approved_address ||
+            confirmation.approved_address !== address) {
+            throw new Error(
+                "Delivery address differs from approved address. Preview again"
+            );
         }
 
         const profile = await getUserProfile(
@@ -338,7 +353,7 @@ async function placeOrder(
                 userId,
                 confirmationId,
                 total,
-                deliveryAddress.trim()
+                confirmation.approved_address
             ]
         );
 

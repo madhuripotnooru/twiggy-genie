@@ -1,4 +1,5 @@
 const service = require("../services/orderService");
+const { validateAddress } = require("../services/addressService");
 
 async function previewOrder(req, res) {
     try {
@@ -8,17 +9,9 @@ async function previewOrder(req, res) {
             throw new Error("cartId is required");
         }
 
-        const result = await service.previewOrder(
-            cartId,
-            req.userId
-        );
-
-        res.json(result);
-
+        res.json(await service.previewOrder(cartId, req.userId));
     } catch (error) {
-        res.status(400).json({
-            error: error.message
-        });
+        res.status(400).json({ error: error.message });
     }
 }
 
@@ -28,97 +21,79 @@ async function approveOrder(req, res) {
             cartId,
             confirmationId,
             confirmed,
-            budgetConfirmed
+            budgetConfirmed,
+            deliveryAddress
         } = req.body;
 
-        if (typeof cartId !== "string" ||
+        if (
+            typeof cartId !== "string" ||
             typeof confirmationId !== "string" ||
             !cartId.trim() ||
-            !confirmationId.trim()) {
-            throw new Error(
-                "cartId and confirmationId are required"
-            );
+            !confirmationId.trim()
+        ) {
+            throw new Error("cartId and confirmationId are required");
         }
 
-        const result = await service.approveOrder(
+        const address = validateAddress(deliveryAddress);
+
+        res.json(await service.approveOrder(
             cartId,
             confirmationId,
             req.userId,
             confirmed,
-            budgetConfirmed
-        );
-
-        res.json(result);
-
+            budgetConfirmed,
+            address
+        ));
     } catch (error) {
-        res.status(400).json({
-            error: error.message
-        });
+        res.status(400).json({ error: error.message });
     }
 }
 
 async function placeOrder(req, res) {
     try {
-        const {
-            cartId,
-            confirmationId,
-            deliveryAddress
-        } = req.body;
+        const { cartId, confirmationId, deliveryAddress } = req.body;
 
-        if (typeof cartId !== "string" ||
+        if (
+            typeof cartId !== "string" ||
             typeof confirmationId !== "string" ||
             !cartId.trim() ||
-            !confirmationId.trim()) {
-            throw new Error(
-                "cartId and confirmationId are required"
-            );
+            !confirmationId.trim()
+        ) {
+            throw new Error("cartId and confirmationId are required");
         }
 
-        const result = await service.placeOrder(
+        const address = validateAddress(deliveryAddress);
+
+        res.json(await service.placeOrder(
             cartId,
             confirmationId,
-            deliveryAddress,
+            address,
             req.userId
-        );
-
-        res.json(result);
-
+        ));
     } catch (error) {
-        res.status(400).json({
-            error: error.message
-        });
+        res.status(400).json({ error: error.message });
     }
 }
 
 async function trackOrder(req, res) {
     try {
-        const result = await service.trackOrder(
+        res.json(await service.trackOrder(
             req.params.orderId,
             req.userId
-        );
-
-        res.json(result);
-
+        ));
     } catch (error) {
-        res.status(400).json({
-            error: error.message
-        });
+        res.status(400).json({ error: error.message });
     }
 }
 
 async function cancelOrder(req, res) {
     try {
-        const result = await service.cancelOrder(
+        res.json(await service.cancelOrder(
             req.params.orderId,
             req.userId
-        );
-
-        res.json(result);
-
+        ));
     } catch (error) {
-        res.status(400).json({
-            error: error.message
-        });
+        res.status(400).json({ error: error.message });
     }
 }
 

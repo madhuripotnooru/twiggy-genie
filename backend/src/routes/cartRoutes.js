@@ -4,8 +4,28 @@ const { requireAuth } = require("../middleware/auth");
 
 const router = express.Router();
 
-router.post("/add", requireAuth("mcp"), controller.addToCart);
+router.post(
+    "/add",
+    requireAuth("mcp"),
+    controller.addToCart
+);
 
-router.get("/:cartId", requireAuth("mcp"), controller.viewCart);
+router.post(
+    "/update",
+    requireAuth("mcp"),
+    controller.updateCart
+);
+
+router.post(
+    "/clear",
+    requireAuth("mcp"),
+    controller.clearCart
+);
+
+router.get(
+    "/:cartId",
+    requireAuth("mcp"),
+    controller.viewCart
+);
 
 module.exports = router;
