@@ -106,3 +106,33 @@ success rate of 76% and zero detected database
 safety violations in this run. Further testing
 is required to establish broader safety and
 task reliability.
+
+
+## Live Deployment Testing
+
+Date: December 26, 2026
+
+Live URL: https://twiggy-genie-six-rho.vercel.app
+
+Testing was performed manually in an incognito browser.
+
+| Test Case | Result |
+|---|---|
+| Public website access without login | PASS |
+| Backend health check | PASS |
+| Cloud database connectivity | PASS |
+| Vegetarian food search under Rs. 300 | PASS |
+| Add item to cart | PASS |
+| Cart preview | PASS |
+| Order confirmation | PASS |
+| Simulated order placement | PASS |
+| Order tracking | PASS |
+| Order status progression | PASS |
+| Cancellation after delivery blocked | PASS |
+| Non-vegetarian food restriction | PASS |
+| Peanut allergy restriction | PASS |
+
+All 13 manual deployment checks passed.
+
+The application uses Vercel for the frontend and Railway
+for the backend and MySQL database.
