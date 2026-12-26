@@ -548,3 +548,21 @@ https://github.com/madhuripotnooru
 
 Developed for the India AI Open challenge
 as an AI-powered food ordering prototype.
+
+
+
+
+## Live Deployment
+
+- Live Application: https://twiggy-genie-six-rho.vercel.app
+- Backend: Railway
+- Frontend: Vercel
+- Database: Railway MySQL
+- AI Integration: Gemini AI with MCP
+
+The application is accessible without login using a demo user
+profile. All food orders are simulated.
+
+The live application was successfully tested in incognito
+mode on December 26, 2026.
+
